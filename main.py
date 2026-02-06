@@ -1,5 +1,10 @@
 from fastapi import FastAPI
 from models import Product
+from database import engine, Base
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from deps import get_db
+from models import HelloPgAdmin
 
 app = FastAPI()
 
@@ -146,13 +151,6 @@ def delete_product(id: int):
             return deleted_product
     return {"error": "Product not found"}
 
-
-from database import engine, Base
-import models
-from fastapi import FastAPI, Depends
-from sqlalchemy.orm import Session
-from deps import get_db
-from models import HelloPgAdmin
 
 Base.metadata.create_all(bind=engine)
 
