@@ -1,10 +1,10 @@
-from fastapi import FastAPI
-from models import Product
-from database import engine, Base
-from fastapi import Depends
+from fastapi import Depends, FastAPI
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
+
+from database import Base, engine
 from deps import get_db
-from models import HelloPgAdmin
+from models import HelloPgAdmin, Product
 
 app = FastAPI()
 
