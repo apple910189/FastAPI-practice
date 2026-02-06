@@ -1,10 +1,13 @@
 from fastapi import FastAPI
 from models import Product
+
 app = FastAPI()
+
 
 @app.get("/")
 def greet():
     return "Hello from fastapi-practice!"
+
 
 products = [
     Product(id=1, name="Phone", description="Smart phone", price=100, quantity=2),
@@ -12,10 +15,12 @@ products = [
     Product(id=3, name="desk", description="wood desk", price=192, quantity=9),
 ]
 
+
 # "/" "/products" 不是「頁面」的概念，而是「路由（API 端點）」
 @app.get("/products")
 def get_all_products():
     return products
+
 
 """
 你可以這樣想：
@@ -26,17 +31,20 @@ def get_all_products():
 /users/123 → 某個房間
 """
 
+
 @app.get("/product/{id}")
 def get_product_by_id(id: int):
     for product in products:
         if product.id == id:
-            return products[id-1]
+            return products[id - 1]
     return "Product not found"
+
 
 @app.post("/products")  # signature 簽名 FastAPI / HTTP 的語境
 def add_product(product: Product):
     products.append(product)
     return product
+
 
 """
 RPC 的全名 Remote Procedure Call 遠端程序呼叫
@@ -119,6 +127,7 @@ for 舊商品 in products:
 你是在繞一圈，然後什麼也沒真正用到新資料 🤯
 """
 
+
 @app.put("/products/{id}")
 def update_product(id: int, product: Product):
     for i in range(len(products)):
@@ -136,3 +145,22 @@ def delete_product(id: int):
             deleted_product = products.pop(i)
             return deleted_product
     return {"error": "Product not found"}
+
+
+from database import engine, Base
+import models
+from fastapi import FastAPI, Depends
+from sqlalchemy.orm import Session
+from deps import get_db
+from models import HelloPgAdmin
+
+Base.metadata.create_all(bind=engine)
+
+
+@app.post("/hello")
+def create_hello(message: str, db: Session = Depends(get_db)):
+    row = HelloPgAdmin(message=message)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row

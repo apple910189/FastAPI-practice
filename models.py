@@ -1,4 +1,14 @@
 from pydantic import BaseModel
+from sqlalchemy import Column, Integer, Text
+from database import Base
+
+
+class HelloPgAdmin(Base):
+    __tablename__ = "hello_pgadmin"
+
+    id = Column(Integer, primary_key=True, index=True)
+    message = Column(Text)
+
 
 class Product(BaseModel):
     id: int
