@@ -155,10 +155,24 @@ def delete_product(id: int):
 Base.metadata.create_all(bind=engine)
 
 
+# Pydantic schema
+class HelloRequest(BaseModel):
+    message1: str
+
+
 @app.post("/hello")
-def create_hello(message: str, db: Session = Depends(get_db)):
-    row = HelloPgAdmin(message=message)
+def create_hello(req: HelloRequest, db: Session = Depends(get_db)):
+    # 建立資料庫實例
+    row = HelloPgAdmin(message=req.message1)
     db.add(row)
     db.commit()
     db.refresh(row)
     return row
+
+
+"""
+寫法	                位置	            適合情境
+/hello?message=xxx	    Query	           短訊息、測試
+/hello/{message}	    Path	            資源識別、ID、短文字
+/hello + Body	        Request Body	    正式 API、長文字、JSON
+"""
